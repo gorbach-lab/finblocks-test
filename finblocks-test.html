@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест на финансовые блоки — профиль по 7 шкалам</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Literata:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1b1f2b;
+    --bg-2:#232838;
+    --panel:#2c3247;
+    --panel-2:#343c56;
+    --line:rgba(238,241,245,0.12);
+    --text:#eef1f5;
+    --text-dim:#a7afc4;
+    --amber:#e8a33d;
+    --amber-bright:#f5b95c;
+    --teal:#5fb8ae;
+    --rose:#d97a86;
+    --green:#7fbf8f;
+    --yellow:#e3c25b;
+    --orange:#dd9455;
+    --red:#d9707a;
+  }
+  *{box-sizing:border-box;}
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; } }
+
+  html,body{
+    margin:0; padding:0;
+    background:
+      radial-gradient(ellipse at 15% -10%, rgba(232,163,61,0.08), transparent 55%),
+      radial-gradient(ellipse at 100% 110%, rgba(95,184,174,0.09), transparent 50%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Literata', serif;
+    min-height:100vh;
+  }
+
+  .stage{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:28px 16px 60px; }
+
+  .frame{
+    width:100%; max-width:660px;
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:linear-gradient(180deg, var(--bg-2), var(--panel));
+    padding:26px 24px 30px;
+  }
+
+  .frame-header{ text-align:center; margin-bottom:20px; }
+  .frame-kicker{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px; letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--teal); opacity:0.9;
+  }
+  .frame-rule{ display:flex; align-items:center; gap:10px; margin-top:10px; }
+  .frame-rule .line{ flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--line), transparent); }
+  .frame-rule .dot{ width:5px; height:5px; border-radius:50%; background:var(--amber); }
+
+  .view{ animation: rise 0.4s ease both; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:translateY(0);} }
+
+  /* ---- intro ---- */
+  h1.title{
+    font-family:'Manrope', sans-serif; font-weight:800;
+    font-size:clamp(24px,5.5vw,30px); line-height:1.2;
+    text-align:center; margin:4px 0 18px; color:var(--text);
+  }
+  .lede{ font-size:16px; line-height:1.7; color:var(--text); opacity:0.92; margin:0 0 14px; }
+  .lede b{ color:var(--amber-bright); font-weight:700; }
+
+  .method-box{
+    background:rgba(95,184,174,0.08);
+    border:1px solid rgba(95,184,174,0.3);
+    border-radius:12px;
+    padding:16px 17px;
+    margin:18px 0;
+    font-size:14px; line-height:1.6;
+  }
+  .method-box-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--teal); margin-bottom:8px; display:block;
+  }
+  .scale-list-preview{ margin:8px 0 0; padding-left:18px; }
+  .scale-list-preview li{ margin-bottom:4px; }
+
+  .disclaimer{
+    font-family:'JetBrains Mono', monospace; font-size:11px; line-height:1.65;
+    color:var(--text-dim); border-left:2px solid var(--panel-2);
+    padding-left:10px; margin:18px 0 24px;
+  }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%;
+    font-family:'Manrope', sans-serif; font-weight:700; font-size:15px;
+    padding:16px 20px; border-radius:11px; border:1px solid transparent; cursor:pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:active{ transform:scale(0.98); }
+  .btn:focus-visible{ outline:2px solid var(--amber-bright); outline-offset:3px; }
+  .btn-primary{
+    background:linear-gradient(180deg, var(--amber-bright), var(--amber));
+    color:#241c08; box-shadow:0 10px 24px rgba(232,163,61,0.25);
+  }
+  .btn-primary:hover{ box-shadow:0 12px 28px rgba(232,163,61,0.38); }
+
+  /* ---- progress ---- */
+  .progress-row{ margin-bottom:22px; }
+  .progress-label-row{
+    display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .progress-label{ font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--teal); }
+  .progress-pct{ font-size:11px; color:var(--text-dim); }
+  .progress-track{ height:5px; background:rgba(238,241,245,0.1); border-radius:3px; overflow:hidden; }
+  .progress-fill{ height:100%; background:linear-gradient(90deg, var(--teal), var(--amber-bright)); border-radius:3px; transition:width 0.35s ease; }
+
+  /* ---- statement / likert ---- */
+  .stmt-text{
+    font-family:'Literata', serif; font-weight:600; font-size:19px; line-height:1.5;
+    color:var(--text); margin:0 0 26px;
+  }
+  .likert{
+    display:flex; gap:8px; justify-content:space-between; margin-bottom:10px;
+  }
+  .likert-btn{
+    flex:1; aspect-ratio:1/1; border-radius:12px;
+    background:var(--panel-2); border:1px solid var(--line);
+    color:var(--text); cursor:pointer;
+    font-family:'JetBrains Mono', monospace; font-weight:700; font-size:17px;
+    display:flex; align-items:center; justify-content:center;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+  .likert-btn:hover{ background:var(--panel); border-color:var(--amber); }
+  .likert-btn:active{ transform:scale(0.94); }
+  .likert-btn:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+  .likert-labels{
+    display:flex; justify-content:space-between;
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--text-dim);
+    line-height:1.4;
+  }
+  .likert-labels span{ max-width:100px; }
+  .likert-labels span:last-child{ text-align:right; }
+
+  /* ---- result ---- */
+  h2.result-title{
+    font-family:'Manrope', sans-serif; font-weight:800;
+    font-size:clamp(21px,5.5vw,25px); text-align:center; margin:6px 0 4px; color:var(--text);
+  }
+  .result-sub{ text-align:center; font-size:14px; color:var(--text-dim); margin:0 0 22px; }
+
+  .radar-wrap{ display:flex; justify-content:center; margin-bottom:8px; }
+
+  .top-callout{
+    background:linear-gradient(160deg, rgba(217,112,122,0.14), rgba(217,112,122,0.03));
+    border:1px solid rgba(217,112,122,0.35);
+    border-radius:14px; padding:16px 17px; margin:18px 0 26px;
+  }
+  .top-callout-title{
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--rose); margin-bottom:10px; display:block;
+  }
+  .top-item{
+    display:flex; align-items:center; gap:10px; font-size:14.5px; margin-bottom:6px;
+  }
+  .top-item .icon{ width:22px; text-align:center; }
+  .top-item .name{ flex:1; }
+  .top-item .score{ font-family:'JetBrains Mono', monospace; color:var(--amber-bright); }
+
+  .scale-card{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 18px 6px;
+    margin-bottom:14px;
+  }
+  .scale-card-head{ display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; }
+  .scale-card-icon{ font-size:24px; line-height:1; margin-top:2px; }
+  .scale-card-titles{ flex:1; }
+  .scale-card-title{ font-family:'Manrope', sans-serif; font-weight:700; font-size:16px; color:var(--text); margin:0 0 2px; }
+  .scale-card-subtitle{ font-size:12.5px; color:var(--text-dim); font-style:italic; }
+  .scale-card-score{
+    flex:none; text-align:right; font-family:'JetBrains Mono', monospace;
+  }
+  .scale-card-score .num{ font-size:17px; font-weight:700; color:var(--text); }
+  .scale-card-score .band{ font-size:11px; color:var(--text-dim); margin-top:2px; }
+
+  .scale-bar-track{ height:6px; background:rgba(238,241,245,0.1); border-radius:3px; overflow:hidden; margin-bottom:14px; }
+  .scale-bar{ height:100%; border-radius:3px; }
+
+  .scale-body{ font-size:14px; line-height:1.65; }
+  .scale-section{ margin-bottom:12px; }
+  .scale-section-label{
+    font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--teal); display:block; margin-bottom:5px;
+  }
+  .scale-section ul{ margin:0; padding-left:18px; }
+  .scale-section li{ margin-bottom:4px; }
+  .scale-section.q .scale-section-label{ color:var(--amber-bright); }
+  .scale-section.q{
+    background:var(--bg-2); border:1px dashed var(--line); border-radius:10px; padding:12px 13px; margin-top:14px;
+  }
+  .scale-section.q li{ font-style:italic; }
+
+  .toggle-btn{
+    background:none; border:none; color:var(--text-dim);
+    font-family:'JetBrains Mono', monospace; font-size:11px;
+    cursor:pointer; padding:10px 0 14px; width:100%; text-align:center;
+    text-decoration:underline; text-underline-offset:3px;
+  }
+  .toggle-btn:hover{ color:var(--amber-bright); }
+  .scale-body.collapsed{ display:none; }
+
+  .final-note{
+    margin-top:24px; padding-top:18px; border-top:1px solid var(--line); text-align:center;
+  }
+  .final-note-label{ font-family:'Manrope', sans-serif; font-weight:700; font-size:15px; color:var(--amber-bright); margin:0 0 12px; }
+  .final-note p{ font-size:14px; line-height:1.65; color:var(--text-dim); margin:0 0 10px; }
+  .final-note p:last-child{ margin-bottom:0; }
+
+  .restart-row{ text-align:center; margin-top:22px; }
+  .restart-link{
+    background:none; border:none; font-family:'JetBrains Mono', monospace; font-size:11.5px;
+    color:var(--text-dim); cursor:pointer; text-decoration:underline; text-underline-offset:3px;
+  }
+  .restart-link:hover{ color:var(--amber-bright); }
+
+  @media (max-width:420px){
+    .frame{ padding:20px 16px 24px; }
+    .likert-btn{ font-size:14px; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="frame">
+    <div class="frame-header">
+      <span class="frame-kicker">Самодиагностика · 7 финансовых блоков</span>
+      <div class="frame-rule"><span class="line"></span><span class="dot"></span><span class="line"></span></div>
+    </div>
+    <div id="app"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+  var SCALES = [
+    {
+      icon:'🪙',
+      title:'«Я не заслуживаю больших денег»',
+      subtitle:'Самоценность и разрешение получать',
+      items:[
+        {text:'Мне неловко называть высокую цену за свою работу или просить повышения.', reverse:false},
+        {text:'Мне трудно представить себя человеком с действительно высоким доходом.', reverse:false},
+        {text:'Я связываю свою ценность как человека с тем, сколько зарабатываю.', reverse:false},
+        {text:'Я спокойно называю цену, соответствующую ценности моей работы.', reverse:true},
+        {text:'Я разрешаю себе получать больше, если моя работа того стоит.', reverse:true}
+      ],
+      manifestation:'Вы можете быть отличным специалистом, но испытывать дискомфорт в момент, когда нужно назвать сумму, попросить повышение или взять полную оплату за свою работу. Часто это проявляется в автоматических скидках, заниженных ценах или готовности сделать «чуть больше за те же деньги».',
+      thoughts:['«Это слишком дорого для того, что я делаю»','«Наверное, кто-то сделал бы это лучше и дешевле»','«Неудобно просить больше, я и так неплохо получаю»'],
+      origin:'Часто формируется в детстве или в ранней профессиональной среде, где ценность человека измерялась скромностью, а не результатом, либо там, где просить о большем считалось неприличным.',
+      questions:['Если бы эту же работу делал человек, которого я уважаю, какую оплату я считал(а) бы для него справедливой?','Что самое страшное может произойти, если я назову цену, соответствующую моей реальной ценности?','Откуда взялось убеждение, что просить больше — неловко?']
+    },
+    {
+      icon:'⚡',
+      title:'«Большие деньги опасны»',
+      subtitle:'Страх успеха, потери, ответственности',
+      items:[
+        {text:'Большие деньги у меня ассоциируются с риском, проблемами или потерей спокойствия.', reverse:false},
+        {text:'Мысль о больших деньгах вызывает у меня не только интерес, но и заметное внутреннее напряжение.', reverse:false},
+        {text:'Я боюсь, что финансовый успех может испортить мои отношения с людьми.', reverse:false},
+        {text:'Рост дохода вызывает у меня в первую очередь спокойное любопытство, а не тревогу.', reverse:true},
+        {text:'Я легко представляю, что стану значительно богаче, и это меня не пугает.', reverse:true}
+      ],
+      manifestation:'Рост дохода вызывает не только радость, но и тревогу: ощущение, что теперь придётся больше отвечать, больше терять и привлекать больше внимания. Иногда это тормозит рост дохода ещё до того, как деньги реально появились.',
+      thoughts:['«Большие деньги — большая ответственность и риск»','«Если станет слишком хорошо, дальше обязательно будет провал»','«Успех может всё усложнить»'],
+      origin:'Может быть связано с семейной или личной историей, где резкий финансовый рост совпал с кризисом, конфликтом или потерей — и психика «запомнила» рост дохода как предвестник опасности.',
+      questions:['Какие конкретные факты подтверждают, что рост дохода приведёт к проблемам, а что — просто тревожный сценарий?','Было ли в моей жизни или в семье событие, где деньги ассоциировались с потерей контроля?','Что изменится в моей повседневной жизни, если я разрешу себе спокойно расти в доходе?']
+    },
+    {
+      icon:'🛠️',
+      title:'«Деньги даются только тяжёлым трудом»',
+      subtitle:'Ограничивающие установки о труде',
+      items:[
+        {text:'Мне кажется, что для хорошего заработка нужно очень много и тяжело работать.', reverse:false},
+        {text:'Если деньги пришли легко, мне сложно поверить, что я их действительно заслужил(а).', reverse:false},
+        {text:'Я убеждён(а), что доход должен быть пропорционален количеству усилий, а не результату.', reverse:false},
+        {text:'Я допускаю, что деньги могут приходить легко, и это нормально.', reverse:true},
+        {text:'Я ценю свою работу за результат, а не за то, сколько сил она мне стоила.', reverse:true}
+      ],
+      manifestation:'Доход воспринимается как прямое отражение усилий: чем тяжелее и дольше вы работали, тем больше заслуживаете. Лёгкие или быстрые деньги вызывают недоверие, даже вину — будто их «нужно отработать» задним числом.',
+      thoughts:['«Если было легко, значит, это не считается»','«Настоящие деньги — это пот и бессонные ночи»','«Не могу взять оплату за то, что для меня естественно и просто»'],
+      origin:'Обычно формируется в семьях, где тяжёлый труд был единственным уважаемым способом заработка, а лёгкость или удача воспринимались как что-то подозрительное или нечестное.',
+      questions:['Почему для меня деньги, заработанные легче, кажутся менее «настоящими»?','Что изменилось бы, если бы я оценивал(а) свою работу по результату, а не по количеству потраченных сил?','Кого из своей семьи я слышу, когда думаю о том, что «деньги нужно заслужить трудом»?']
+    },
+    {
+      icon:'🤝',
+      title:'«Мне нельзя иметь больше других»',
+      subtitle:'Вина и лояльность близким',
+      items:[
+        {text:'Если бы я стал(а) значительно богаче близких, мне было бы не совсем комфортно.', reverse:false},
+        {text:'Мне сложно тратить деньги на себя без чувства вины.', reverse:false},
+        {text:'В глубине души богатые люди вызывают у меня недоверие или неприязнь.', reverse:false},
+        {text:'Я спокойно отношусь к тому, что могу зарабатывать больше, чем люди вокруг меня.', reverse:true},
+        {text:'Мой доход — это моё личное дело, и мне не нужно за него оправдываться.', reverse:true}
+      ],
+      manifestation:'Возникает дискомфорт при мысли о том, чтобы зарабатывать заметно больше, чем родители, партнёр, друзья или коллеги. Это может проявляться в самосаботаже роста дохода, скрытности по поводу денег или чувстве вины после удачной сделки.',
+      thoughts:['«Неудобно, если я буду зарабатывать больше, чем они»','«Лучше не показывать, сколько я на самом деле получаю»','«Разбогатею — и стану чужим(ой) для своих»'],
+      origin:'Часто связано с лояльностью к семье или окружению: неосознанным правилом «не выделяться» и страхом потерять принадлежность к группе, если финансово перерастёшь её.',
+      questions:['Кому конкретно я боюсь стать «чужим(ой)», если начну зарабатывать значительно больше?','Чьё одобрение я на самом деле пытаюсь сохранить, ограничивая свой доход?','Что было бы, если бы мой финансовый рост никак не влиял на отношения с близкими?']
+    },
+    {
+      icon:'🙈',
+      title:'«Лучше не смотреть на деньги»',
+      subtitle:'Финансовое избегание',
+      items:[
+        {text:'Мне неприятно или тревожно подробно смотреть на свои счета, расходы или долги.', reverse:false},
+        {text:'Я откладываю финансовые решения, даже когда понимаю, что они важны.', reverse:false},
+        {text:'Мне трудно говорить о деньгах с партнёром, клиентами, работодателем или близкими.', reverse:false},
+        {text:'Я регулярно и без напряжения слежу за своими доходами и расходами.', reverse:true},
+        {text:'Мне комфортно обсуждать вопросы денег открыто и прямо.', reverse:true}
+      ],
+      manifestation:'Финансовые вопросы вызывают тревогу настолько, что проще их не открывать вовсе: не проверять баланс, не считать расходы, откладывать важные решения. Кажется, что незнание защищает от плохих новостей — хотя на деле лишь усиливает тревогу в долгосрочной перспективе.',
+      thoughts:['«Лучше не знать точную сумму — вдруг там что-то плохое»','«Разберусь с этим потом, сейчас не время»','«Говорить о деньгах — неловко и неприятно»'],
+      origin:'Может быть реакцией на прошлый опыт финансового стресса или конфликта, когда разговоры о деньгах ассоциировались со ссорами, стыдом или бессилием — и психика научилась избегать темы целиком.',
+      questions:['Какую одну финансовую цифру я больше всего избегаю узнавать — и чего боюсь почувствовать, увидев её?','Что самое страшное может обнаружиться, если я наконец посмотрю на полную картину своих финансов?','Как избегание на самом деле влияет на моё спокойствие — уменьшает тревогу или откладывает её?']
+    },
+    {
+      icon:'📉',
+      title:'«Денег всегда мало»',
+      subtitle:'Тревога дефицита и страх тратить',
+      items:[
+        {text:'Даже при увеличении дохода у меня часто остаётся ощущение «денег недостаточно».', reverse:false},
+        {text:'Я боюсь потерять деньги настолько, что иногда предпочитаю вообще ничего с ними не делать.', reverse:false},
+        {text:'Когда появляется возможность больше заработать, я нахожу причины не действовать.', reverse:false},
+        {text:'Я чувствую, что у меня достаточно денег для спокойной жизни прямо сейчас.', reverse:true},
+        {text:'Я легко принимаю решения, связанные с тратами или инвестициями, без лишней тревоги.', reverse:true}
+      ],
+      manifestation:'Независимо от того, сколько на самом деле зарабатывается, сохраняется ощущение нехватки. Рост дохода не приносит облегчения надолго, а решения, связанные с тратами или новыми возможностями заработка, даются тяжело из-за тревоги о будущем.',
+      thoughts:['«Даже если сейчас нормально, скоро может стать плохо»','«Лучше перестраховаться и не тратить»','«Никогда не знаешь, сколько понадобится на самом деле»'],
+      origin:'Часто вырастает из реального опыта нехватки в прошлом (своём или семейном), из-за которого психика продолжает работать в режиме «дефицита» даже тогда, когда объективная ситуация уже изменилась.',
+      questions:['Какие факты в моей текущей жизни говорят о нехватке денег, а что — это память о прошлом, а не реальность?','Сколько денег объективно нужно мне для ощущения безопасности — и совпадает ли эта сумма с тем, что у меня уже есть?','Что я делаю (или не делаю) из-за тревоги о будущем, хотя мог(ла) бы принять решение спокойно?']
+    },
+    {
+      icon:'💧',
+      title:'«Деньги у меня не задерживаются»',
+      subtitle:'Сложности с накоплением и удержанием',
+      items:[
+        {text:'Когда у меня появляется больше денег, мне хочется довольно быстро их потратить.', reverse:false},
+        {text:'Я замечаю повторяющийся сценарий: заработал(а) → деньги исчезли → снова приходится начинать почти сначала.', reverse:false},
+        {text:'У меня редко получается накопить сколько-нибудь значительную сумму, даже если доход позволяет.', reverse:false},
+        {text:'Я умею откладывать и сохранять деньги, даже когда доход временно вырос.', reverse:true},
+        {text:'Мне легко удерживать накопленное, не поддаваясь порыву сразу всё потратить.', reverse:true}
+      ],
+      manifestation:'Деньги приходят, но не задерживаются надолго: появляется соблазн быстро потратить, инвестировать необдуманно или просто «не заметить», куда ушла сумма. Со стороны может казаться, что зарабатывается достаточно, но накопления так и не формируются.',
+      thoughts:['«Деньги всё равно куда-нибудь да уйдут, зачем откладывать»','«Опять всё потратил(а), даже не заметил(а) как»','«Копить — это не про меня»'],
+      origin:'Может быть связано с усвоенным сценарием «заработал — потратил» без модели устойчивого накопления, либо с бессознательным избеганием ответственности, которую даёт наличие сбережений.',
+      questions:['На что чаще всего уходят деньги в момент, когда я не собирался(ась) их тратить?','Что я чувствую в момент, когда на счету накапливается заметная сумма?','Какая маленькая привычка накопления могла бы прижиться в моей жизни без ощущения лишения?']
+    }
+  ];
+
+  // build interleaved presentation order: round-robin across scales
+  var ORDER = [];
+  for(var round=0; round<5; round++){
+    for(var s=0; s<SCALES.length; s++){
+      ORDER.push({ scale:s, item:SCALES[s].items[round] });
+    }
+  }
+
+  var LIKERT_LABELS = ['Совсем не про меня','Скорее не про меня','Иногда / частично','Часто про меня','Очень точно про меня'];
+
+  var state = { screen:'intro', qIndex:0, answers:[] };
+  var app = document.getElementById('app');
+
+  function render(){
+    if(state.screen==='intro') renderIntro();
+    else if(state.screen==='quiz') renderQuiz();
+    else if(state.screen==='result') renderResult();
+  }
+
+  function renderIntro(){
+    app.innerHTML =
+      '<div class="view">' +
+        '<h1 class="title">Тест на финансовые блоки</h1>' +
+        '<p class="lede">Это не тест «есть блок / нет блока», а <b>самодиагностика по 7 шкалам</b> — она покажет, какие именно денежные сценарии выражены у вас сильнее всего, а какие практически не проявляются.</p>' +
+        '<div class="method-box">' +
+          '<span class="method-box-title">Как это устроено</span>' +
+          '35 утверждений, часть из них — обратные (чтобы не было очевидно, какой ответ «правильный»). Каждое оценивается от 0 до 4:' +
+          '<ul class="scale-list-preview">' +
+            '<li>0 — совсем не про меня</li>' +
+            '<li>4 — очень точно про меня</li>' +
+          '</ul>' +
+          'В конце вы получите профиль по 7 шкалам с расшифровкой каждой.' +
+        '</div>' +
+        '<p class="lede">Отвечайте быстро, первым ощущением — не старайтесь угадать «правильный» ответ.</p>' +
+        '<div class="disclaimer">Это инструмент для самоанализа, а не психологическая или медицинская диагностика. Если тема денег вызывает у вас сильную тревогу, имеет смысл обсудить это с психологом или финансовым консультантом.</div>' +
+        '<button class="btn btn-primary" id="startBtn">Начать самодиагностику →</button>' +
+      '</div>';
+    document.getElementById('startBtn').addEventListener('click', function(){
+      state.screen='quiz'; state.qIndex=0; state.answers=[]; render();
+    });
+  }
+
+  function renderQuiz(){
+    var i = state.qIndex;
+    var total = ORDER.length;
+    var current = ORDER[i];
+    var pct = Math.round((i/total)*100);
+
+    var btns = '';
+    for(var v=0; v<5; v++){
+      btns += '<button class="likert-btn" data-val="' + v + '" aria-label="' + LIKERT_LABELS[v] + '">' + v + '</button>';
+    }
+
+    app.innerHTML =
+      '<div class="view">' +
+        '<div class="progress-row">' +
+          '<div class="progress-label-row">' +
+            '<span class="progress-label">Утверждение ' + (i+1) + ' из ' + total + '</span>' +
+            '<span class="progress-pct">' + pct + '%</span>' +
+          '</div>' +
+          '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+        '</div>' +
+        '<p class="stmt-text">' + current.item.text + '</p>' +
+        '<div class="likert">' + btns + '</div>' +
+        '<div class="likert-labels"><span>' + LIKERT_LABELS[0] + '</span><span>' + LIKERT_LABELS[4] + '</span></div>' +
+      '</div>';
+
+    var buttons = app.querySelectorAll('.likert-btn');
+    buttons.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var val = parseInt(btn.getAttribute('data-val'), 10);
+        state.answers.push(val);
+        if(state.qIndex < ORDER.length - 1){
+          state.qIndex += 1;
+          render();
+        } else {
+          state.screen = 'result';
+          render();
+        }
+      });
+    });
+  }
+
+  function bandFor(score){
+    if(score<=4) return { emoji:'🟢', label:'практически не проявляется', color:'var(--green)' };
+    if(score<=8) return { emoji:'🟡', label:'слабая выраженность', color:'var(--yellow)' };
+    if(score<=12) return { emoji:'🟠', label:'умеренная выраженность', color:'var(--orange)' };
+    if(score<=16) return { emoji:'🔴', label:'выраженная', color:'var(--red)' };
+    return { emoji:'🔴', label:'сильно выраженная', color:'var(--red)' };
+  }
+
+  function computeScores(){
+    var scores = new Array(SCALES.length).fill(0);
+    ORDER.forEach(function(o, idx){
+      var raw = state.answers[idx];
+      var val = o.item.reverse ? (4 - raw) : raw;
+      scores[o.scale] += val;
+    });
+    return scores;
+  }
+
+  function buildRadar(scores){
+    var size = 300, cx = size/2, cy = size/2, maxR = 108;
+    var n = scores.length;
+    var points = [];
+    var axisLines = '';
+    var labels = '';
+    var gridRings = '';
+
+    [0.25,0.5,0.75,1].forEach(function(frac){
+      var ringPts = [];
+      for(var k=0;k<n;k++){
+        var ang = -Math.PI/2 + k*(2*Math.PI/n);
+        var r = maxR*frac;
+        ringPts.push((cx + r*Math.cos(ang)).toFixed(1) + ',' + (cy + r*Math.sin(ang)).toFixed(1));
+      }
+      gridRings += '<polygon points="' + ringPts.join(' ') + '" fill="none" stroke="rgba(238,241,245,0.14)" stroke-width="1"/>';
+    });
+
+    for(var i=0;i<n;i++){
+      var angle = -Math.PI/2 + i*(2*Math.PI/n);
+      var rMax = maxR;
+      var lx = cx + (rMax+22)*Math.cos(angle);
+      var ly = cy + (rMax+22)*Math.sin(angle);
+      axisLines += '<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+rMax*Math.cos(angle)).toFixed(1)+'" y2="'+(cy+rMax*Math.sin(angle)).toFixed(1)+'" stroke="rgba(238,241,245,0.16)" stroke-width="1"/>';
+      labels += '<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="16">'+SCALES[i].icon+'</text>';
+
+      var val = scores[i]/20;
+      var r = maxR*val;
+      points.push((cx + r*Math.cos(angle)).toFixed(1) + ',' + (cy + r*Math.sin(angle)).toFixed(1));
+    }
+
+    return '<svg viewBox="0 0 '+size+' '+size+'" width="260" height="260" xmlns="http://www.w3.org/2000/svg">' +
+      gridRings + axisLines +
+      '<polygon points="'+points.join(' ')+'" fill="rgba(232,163,61,0.28)" stroke="#e8a33d" stroke-width="2" stroke-linejoin="round"/>' +
+      labels +
+    '</svg>';
+  }
+
+  function renderResult(){
+    var scores = computeScores();
+    var indexed = scores.map(function(s,i){ return { i:i, score:s }; });
+    indexed.sort(function(a,b){ return b.score - a.score; });
+
+    var topThree = indexed.slice(0,3);
+    var topHtml = '';
+    topThree.forEach(function(t){
+      var sc = SCALES[t.i];
+      topHtml += '<div class="top-item"><span class="icon">'+sc.icon+'</span><span class="name">'+sc.title+'</span><span class="score">'+t.score+'/20</span></div>';
+    });
+
+    var cardsHtml = '';
+    indexed.forEach(function(t, rank){
+      var sc = SCALES[t.i];
+      var band = bandFor(t.score);
+      var pct = Math.round((t.score/20)*100);
+      var expanded = rank < 3;
+      var thoughtsLi = sc.thoughts.map(function(x){ return '<li>'+x+'</li>'; }).join('');
+      var questionsLi = sc.questions.map(function(x){ return '<li>'+x+'</li>'; }).join('');
+
+      cardsHtml +=
+        '<div class="scale-card">' +
+          '<div class="scale-card-head">' +
+            '<div class="scale-card-icon">'+sc.icon+'</div>' +
+            '<div class="scale-card-titles">' +
+              '<p class="scale-card-title">'+sc.title+'</p>' +
+              '<p class="scale-card-subtitle">'+sc.subtitle+'</p>' +
+            '</div>' +
+            '<div class="scale-card-score">' +
+              '<div class="num">'+t.score+'/20</div>' +
+              '<div class="band">'+band.emoji+' '+band.label+'</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="scale-bar-track"><div class="scale-bar" style="width:'+pct+'%; background:'+band.color+'"></div></div>' +
+          '<div class="scale-body' + (expanded ? '' : ' collapsed') + '" id="body-'+t.i+'">' +
+            '<div class="scale-section"><span class="scale-section-label">Как это проявляется</span>' + sc.manifestation + '</div>' +
+            '<div class="scale-section"><span class="scale-section-label">Характерные мысли</span><ul>'+thoughtsLi+'</ul></div>' +
+            '<div class="scale-section"><span class="scale-section-label">Возможное происхождение</span>' + sc.origin + '</div>' +
+            '<div class="scale-section q"><span class="scale-section-label">Вопросы для размышления</span><ul>'+questionsLi+'</ul></div>' +
+          '</div>' +
+          '<button class="toggle-btn" data-target="body-'+t.i+'">'+(expanded ? 'Свернуть ▲' : 'Показать расшифровку ▼')+'</button>' +
+        '</div>';
+    });
+
+    app.innerHTML =
+      '<div class="view">' +
+        '<h2 class="result-title">Ваш профиль финансовых блоков</h2>' +
+        '<p class="result-sub">Чем ближе точка к краю — тем сильнее выражен блок</p>' +
+        '<div class="radar-wrap">' + buildRadar(scores) + '</div>' +
+        '<div class="top-callout">' +
+          '<span class="top-callout-title">3 самых выраженных блока</span>' +
+          topHtml +
+        '</div>' +
+        cardsHtml +
+        '<div class="final-note">' +
+          '<p class="final-note-label">Как читать этот профиль</p>' +
+          '<p>Ни один результат здесь — не приговор и не диагноз. Это скорее карта: какие денежные сценарии включаются у вас автоматически чаще других.</p>' +
+          '<p>Стоит начать с блока с самым высоким баллом — не потому что он «хуже», а потому что именно там сейчас больше всего энергии и вероятного роста.</p>' +
+        '</div>' +
+        '<div class="restart-row"><button class="restart-link" id="restartBtn">Пройти тест заново</button></div>' +
+      '</div>';
+
+    app.querySelectorAll('.toggle-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var target = document.getElementById(btn.getAttribute('data-target'));
+        var isCollapsed = target.classList.contains('collapsed');
+        target.classList.toggle('collapsed');
+        btn.textContent = isCollapsed ? 'Свернуть ▲' : 'Показать расшифровку ▼';
+      });
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', function(){
+      state.screen='intro'; state.qIndex=0; state.answers=[]; render();
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
